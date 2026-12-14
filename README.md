@@ -1,196 +1,194 @@
-🔄 **Automatische OVH DynHost-Aktualisierung**
-Der Windows Server prüft **alle 10 Minuten** seine öffentliche IPv4-Adresse und aktualisiert den hinterlegten OVH DynHost-Hostnamen automatisch, sobald sich die IP-Adresse ändert.
-🔐 **Die DynHost-Zugangsdaten werden verschlüsselt gespeichert.**
-Das Passwort wird bei der Einrichtung nicht sichtbar angezeigt und anschließend verschlüsselt auf dem Server abgelegt.
+🔄 **Automatic OVH DynHost Update**
+The Windows Server checks its public IPv4 address **every 10 minutes** and automatically updates the configured OVH DynHost hostname whenever the IP address changes.
+🔐 **The DynHost credentials are stored encrypted.**
+The password is not displayed during setup and is then stored encrypted on the server.
 
 
 
-## 🔐 Sicherheit
+## 🔐 Security
 
-Der OVH DynHost Installer speichert die Zugangsdaten **nicht im Klartext**.
-Beim Einrichten werden:
+The OVH DynHost Installer does **not** store the credentials in plain text.
+During setup:
 
-*   🔑 das DynHost-Passwort verschlüsselt
+*   🔑 the DynHost password is encrypted
     
-*   🗝️ ein eigener AES-256-Schlüssel erzeugt
+*   🗝️ a dedicated AES-256 key is generated
     
-*   📁 Zugangsdaten und Schlüssel getrennt gespeichert
+*   📁 credentials and key are stored separately
     
-*   🛡️ die Zugriffsrechte auf **SYSTEM** und **Administratoren** beschränkt
+*   🛡️ access rights are restricted to **SYSTEM** and **Administrators**
     
-*   ⚙️ der eigentliche Updater als **SYSTEM** ausgeführt
+*   ⚙️ the actual updater runs as **SYSTEM**
     
 
-Das Passwort wird somit nicht einfach als Klartext in einer Konfigurationsdatei abgelegt.
+The password is therefore not simply stored as plain text in a configuration file.
 
 * * *
 
 # 🚀 Installation
 
-## 1️⃣ Installer starten
+## 1️⃣ Start the installer
 
-Die Datei:
+Start the file:
 OVH-DynDNS-installer.rar
-**als Administrator starten.**
-Der Installer benötigt Administratorrechte, da:
+**as Administrator.**
+The installer requires administrator rights because it:
 
-*   Dateien unter `C:\scripts` angelegt werden
+*   creates files under `C:\scripts`
     
-*   Dateiberechtigungen gesetzt werden
+*   sets file permissions
     
-*   eine Windows-Aufgabe erstellt wird
+*   creates a Windows scheduled task
     
 
 * * *
 
-## 2️⃣ OVH DynHost-Daten eingeben
+## 2️⃣ Enter the OVH DynHost data
 
-Der Installer fragt nacheinander ab:
+The installer asks for the following in sequence:
 **DynHost Hostname**
-Beispiel:
+Example:
 `home.example.de`
-**DynHost Benutzername**
-Beispiel:
-`mein-dynhost-user`
-**DynHost Passwort**
-Das Passwort wird verdeckt eingegeben.
+**DynHost Username**
+Example:
+`my-dynhost-user`
+**DynHost Password**
+The password is entered hidden.
 
 * * *
 
-# 🔐 3️⃣ Zugangsdaten werden verschlüsselt
+# 🔐 3️⃣ Credentials are encrypted
 
-Nach der Eingabe erzeugt der Installer automatisch einen zufälligen **256-Bit-AES-Schlüssel**.
-Anschließend wird das Passwort verschlüsselt gespeichert.
-Es entstehen unter:
+After the input, the installer automatically generates a random **256-bit AES key**.
+The password is then stored encrypted.
+The following files are created under:
 `C:\scripts`
-folgende Dateien:
-| Datei | Funktion |
+| File | Purpose |
 | --- | --- |
-| `OVH-DynDNS.config` | OVH DynHost-Konfiguration und verschlüsseltes Passwort |
-| `OVH-DynDNS.key` | AES-Schlüssel |
-| `OVH-DynDNS.log` | Protokoll der Updates |
-| `OVH-DynDNS_LastIP.txt` | zuletzt bekannte öffentliche IP-Adresse |
-| `ovh-dyndns.ps1` | eigentlicher DynHost-Updater |
+| `OVH-DynDNS.config` | OVH DynHost configuration and encrypted password |
+| `OVH-DynDNS.key` | AES key |
+| `OVH-DynDNS.log` | Update log |
+| `OVH-DynDNS_LastIP.txt` | Last known public IP address |
+| `ovh-dyndns.ps1` | Actual DynHost updater |
 
-🔒 **Wichtig:** Die `.config`- und `.key`-Datei sollten nicht manuell verändert oder gelöscht werden.
+🔒 **Important:** The `.config` and `.key` files should not be modified or deleted manually.
 
 * * *
 
-# 🛡️ 4️⃣ Dateiberechtigungen
+# 🛡️ 4️⃣ File permissions
 
-Der Installer setzt die Berechtigungen der sensiblen Dateien automatisch.
-Zugriff erhalten:
+The installer automatically sets the permissions of the sensitive files.
+Access is granted to:
 
 *   🖥️ **SYSTEM**
     
-*   👨‍💻 **Administratoren**
+*   👨‍💻 **Administrators**
     
 
-Andere normale Benutzer erhalten keinen Zugriff auf die Zugangsdaten.
+Other normal users get no access to the credentials.
 
 * * *
 
-# ⚙️ 5️⃣ Windows-Aufgabe
+# ⚙️ 5️⃣ Windows scheduled task
 
-Der Installer erstellt automatisch eine geplante Aufgabe:
+The installer automatically creates a scheduled task:
 `OVH-DynDNS`
-Die Aufgabe läuft:
+The task runs:
 
-*   ⏱️ alle **10 Minuten**
+*   ⏱️ every **10 minutes**
     
-*   👤 unter **SYSTEM**
+*   👤 as **SYSTEM**
     
-*   🔝 mit erhöhten Rechten
+*   🔝 with elevated rights
     
-*   🔄 automatisch im Hintergrund
+*   🔄 automatically in the background
     
-*   🚫 ohne dass ein Benutzer angemeldet sein muss
+*   🚫 without requiring a user to be logged in
     
 
-Damit läuft die DynHost-Aktualisierung auch nach einem Neustart des Servers automatisch weiter.
+This ensures the DynHost update keeps running automatically even after a server reboot.
 
 * * *
 
-# 🌍 6️⃣ Funktionsweise
+# 🌍 6️⃣ How it works
 
-Der Updater arbeitet nach folgendem Prinzip:
+The updater works according to the following principle:
 
 ```
 Internet
    │
    ▼
-Öffentliche IPv4-Adresse ermitteln
+Determine public IPv4 address
    │
    ▼
-Mit letzter gespeicherter IP vergleichen
+Compare with last stored IP
    │
-   ├── identisch
-   │      └── keine Aktualisierung
+   ├── identical
+   │      └── no update
    │
-   └── geändert
+   └── changed
           │
           ▼
-     OVH DynHost Update
+     OVH DynHost update
           │
           ▼
-     neue IP gespeichert
+     new IP stored
 ```
 
-Dadurch wird OVH nicht unnötig bei jedem Durchlauf aktualisiert.
+This way OVH is not updated unnecessarily on every run.
 
 * * *
 
-# 🧪 7️⃣ Funktionstest
+# 🧪 7️⃣ Function test
 
-Nach der Installation führt der Installer automatisch einen ersten Funktionstest durch.
-Das Ergebnis wird in:
+After the installation, the installer automatically performs an initial function test.
+The result is logged in:
 `C:\scripts\OVH-DynDNS.log`
-protokolliert.
-Beispiel:
+Example:
 
 ```
-2026-08-31 11:00:01 - IP geaendert:  -> 77.20.65.10
-2026-08-31 11:00:02 - OVH DynHost Antwort: good
-2026-08-31 11:00:02 - DynHost erfolgreich aktualisiert.
+2026-08-31 11:00:01 - IP changed:  -> 77.20.65.10
+2026-08-31 11:00:02 - OVH DynHost response: good
+2026-08-31 11:00:02 - DynHost updated successfully.
 ```
 
-Wenn sich die IP nicht geändert hat:
+If the IP has not changed:
 
 ```
-2026-08-31 11:10:01 - Keine Aenderung. IP: 77.20.65.10
+2026-08-31 11:10:01 - No change. IP: 77.20.65.10
 ```
 
 * * *
 
-# 🔎 8️⃣ Status kontrollieren
+# 🔎 8️⃣ Check the status
 
-## Windows-Aufgabe prüfen
+## Check the Windows task
 
-PowerShell als Administrator öffnen:
+Open PowerShell as Administrator:
 
 ```powershell
 schtasks /Query /TN "OVH-DynDNS" /V /FO LIST
 ```
 
-Wichtig sind insbesondere:
+The most important values are:
 **Status:**
-`Bereit`
-**Als Benutzer ausführen:**
+`Ready`
+**Run as user:**
 `SYSTEM`
-**Status der geplanten Aufgabe:**
-`Aktiviert`
+**Scheduled task state:**
+`Enabled`
 
 * * *
 
-# ▶️ 9️⃣ Update manuell starten
+# ▶️ 9️⃣ Start the update manually
 
-Soll das Update einmal sofort ausgeführt werden:
+If the update should be run once immediately:
 
 ```powershell
 schtasks /Run /TN "OVH-DynDNS"
 ```
 
-Danach das Log kontrollieren:
+Then check the log:
 
 ```powershell
 Get-Content C:\scripts\OVH-DynDNS.log -Tail 10
@@ -198,33 +196,33 @@ Get-Content C:\scripts\OVH-DynDNS.log -Tail 10
 
 * * *
 
-# 🧪 🔄 10️⃣ Funktionstest nach einer IP-Änderung
+# 🧪 🔄 10️⃣ Function test after an IP change
 
-Zur Kontrolle kann die Aufgabe manuell gestartet werden:
+For verification, the task can be started manually:
 
 ```powershell
 schtasks /Run /TN "OVH-DynDNS"
 ```
 
-Anschließend:
+Then:
 
 ```powershell
 Get-Content C:\scripts\OVH-DynDNS.log -Tail 10
 ```
 
-Im Erfolgsfall sollte ein Eintrag erscheinen, der die Änderung der öffentlichen IP und die erfolgreiche OVH-Antwort dokumentiert.
+On success, an entry should appear documenting the change of the public IP and the successful OVH response.
 
 * * *
 
-# 📁 Dateien
+# 📁 Files
 
-Nach erfolgreicher Installation befindet sich die komplette Konfiguration unter:
+After a successful installation, the complete configuration is located under:
 
 ```
 C:\scripts
 ```
 
-Übersicht:
+Overview:
 
 ```
 C:\scripts\
@@ -236,31 +234,31 @@ C:\scripts\
 └── OVH-DynDNS.log
 ```
 
-### 🔑 Besonders schützen
+### 🔑 Protect these files in particular
 
 ```
 OVH-DynDNS.config
 OVH-DynDNS.key
 ```
 
-Diese beiden Dateien enthalten bzw. ermöglichen den Zugriff auf die verschlüsselten Zugangsdaten.
+These two files contain or enable access to the encrypted credentials.
 
 * * *
 
-# 🗑️ Deinstallation
+# 🗑️ Uninstallation
 
-Falls der OVH DynHost-Updater entfernt werden soll:
+If the OVH DynHost Updater should be removed:
 
-### 1. Aufgabe löschen
+### 1. Delete the task
 
 ```powershell
 schtasks /Delete /TN "OVH-DynDNS" /F
 ```
 
-### 2. Installationsordner entfernen
+### 2. Remove the installation folder
 
 ```powershell
 Remove-Item "C:\scripts" -Recurse -Force
 ```
 
-⚠️ **Achtung:** Dadurch werden auch Log, Konfiguration und Schlüssel gelöscht.
+⚠️ **Warning:** This also deletes the log, configuration, and key.
