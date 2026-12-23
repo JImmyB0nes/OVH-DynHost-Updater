@@ -1,264 +1,129 @@
-🔄 **Automatic OVH DynHost Update**
-The Windows Server checks its public IPv4 address **every 10 minutes** and automatically updates the configured OVH DynHost hostname whenever the IP address changes.
-🔐 **The DynHost credentials are stored encrypted.**
-The password is not displayed during setup and is then stored encrypted on the server.
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JImmyB0nes/OVH-DynHost-Updater/main/docs/brand/banner-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/JImmyB0nes/OVH-DynHost-Updater/main/docs/brand/banner-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JImmyB0nes/OVH-DynHost-Updater/main/docs/brand/banner-dark.svg">
+    <img src="https://raw.githubusercontent.com/JImmyB0nes/OVH-DynHost-Updater/main/docs/brand/banner-light.svg" alt="OVH DynHost Updater. Keeps an OVH DynHost record in sync with the public IPv4 of a Windows server." width="100%">
+  </picture>
+</p>
 
+<p align="center">
+  <a href="https://github.com/JImmyB0nes/OVH-DynHost-Updater/releases/latest"><img src="https://img.shields.io/github/v/release/JImmyB0nes/OVH-DynHost-Updater?style=flat-square&labelColor=2b2e36&color=ff6a33&label=release" alt="Latest release"></a>
+  <a href="https://github.com/JImmyB0nes/OVH-DynHost-Updater/releases"><img src="https://img.shields.io/github/downloads/JImmyB0nes/OVH-DynHost-Updater/total?style=flat-square&labelColor=2b2e36&color=ff6a33&label=downloads" alt="Release downloads"></a>
+  <img src="https://img.shields.io/badge/Windows-Server%20%7C%20PC-ff6a33?style=flat-square&labelColor=2b2e36" alt="Windows: Server | PC">
+  <img src="https://img.shields.io/badge/PowerShell-script-ff6a33?style=flat-square&labelColor=2b2e36" alt="PowerShell: script">
+</p>
 
+<p align="center">
+  <a href="#installation">Installation</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#files">Files</a> ·
+  <a href="#checking-the-updater">Check</a> ·
+  <a href="#security">Security</a> ·
+  <a href="#uninstall">Uninstall</a>
+</p>
 
-## 🔐 Security
+The server checks its public IPv4 address **every 10 minutes** and updates your OVH DynHost host name when the address has changed. You enter the credentials once during setup; they are stored encrypted with AES-256.
 
-The OVH DynHost Installer does **not** store the credentials in plain text.
-During setup:
+## Requirements
 
-*   🔑 the DynHost password is encrypted
-    
-*   🗝️ a dedicated AES-256 key is generated
-    
-*   📁 credentials and key are stored separately
-    
-*   🛡️ access rights are restricted to **SYSTEM** and **Administrators**
-    
-*   ⚙️ the actual updater runs as **SYSTEM**
-    
+- Windows Server or Windows PC with administrator rights
+- Internet connection
+- OVH DynHost with host name, username and password
 
-The password is therefore not simply stored as plain text in a configuration file.
+## Installation
 
-* * *
+1. Download `OVH-DynDNS-installer.exe` from the [latest release](https://github.com/JImmyB0nes/OVH-DynHost-Updater/releases/latest) and copy it to the server.
+2. Right-click the file and choose **Run as administrator**. The installer needs these rights to create files under `C:\scripts`, set permissions and create a scheduled task.
+3. Enter the data the installer asks for. The password is not shown while you type.
 
-# 🚀 Installation
+   | Prompt | Example |
+   | --- | --- |
+   | DynHost Hostname | `home.example.de` |
+   | DynHost Username | `my-dynhost-user` |
+   | DynHost Password | entered hidden |
 
-## 1️⃣ Start the installer
+The installer then generates a random 256-bit AES key, encrypts the password, sets the file permissions, creates the scheduled task and runs a first test.
 
-Start the file:
-OVH-DynDNS-installer.rar
-**as Administrator.**
-The installer requires administrator rights because it:
+## How it works
 
-*   creates files under `C:\scripts`
-    
-*   sets file permissions
-    
-*   creates a Windows scheduled task
-    
+```mermaid
+flowchart LR
+    A["Every 10 minutes"] --> B["Check public IPv4"]
+    B --> C{"Changed?"}
+    C -- No --> D["Do nothing"]
+    C -- Yes --> E["Update OVH DynHost"]
+    E --> F["Store new IP"]
+```
 
-* * *
+The scheduled task is called `OVH-DynDNS`:
 
-## 2️⃣ Enter the OVH DynHost data
+| Setting | Value |
+| --- | --- |
+| Interval | Every 10 minutes |
+| User | SYSTEM, with elevated rights |
+| Logon required | No, it also runs after a server reboot |
 
-The installer asks for the following in sequence:
-**DynHost Hostname**
-Example:
-`home.example.de`
-**DynHost Username**
-Example:
-`my-dynhost-user`
-**DynHost Password**
-The password is entered hidden.
+## Files
 
-* * *
+Everything is stored in `C:\scripts`:
 
-# 🔐 3️⃣ Credentials are encrypted
-
-After the input, the installer automatically generates a random **256-bit AES key**.
-The password is then stored encrypted.
-The following files are created under:
-`C:\scripts`
 | File | Purpose |
 | --- | --- |
+| `ovh-dyndns.ps1` | The updater |
 | `OVH-DynDNS.config` | OVH DynHost configuration and encrypted password |
 | `OVH-DynDNS.key` | AES key |
-| `OVH-DynDNS.log` | Update log |
-| `OVH-DynDNS_LastIP.txt` | Last known public IP address |
-| `ovh-dyndns.ps1` | Actual DynHost updater |
+| `OVH-DynDNS_LastIP.txt` | Last known public IP |
+| `OVH-DynDNS.log` | Log |
 
-🔒 **Important:** The `.config` and `.key` files should not be modified or deleted manually.
+> [!IMPORTANT]
+> Do not change or delete `OVH-DynDNS.config` and `OVH-DynDNS.key`, and protect both files: together they give access to the credentials.
 
-* * *
+## Checking the updater
 
-# 🛡️ 4️⃣ File permissions
-
-The installer automatically sets the permissions of the sensitive files.
-Access is granted to:
-
-*   🖥️ **SYSTEM**
-    
-*   👨‍💻 **Administrators**
-    
-
-Other normal users get no access to the credentials.
-
-* * *
-
-# ⚙️ 5️⃣ Windows scheduled task
-
-The installer automatically creates a scheduled task:
-`OVH-DynDNS`
-The task runs:
-
-*   ⏱️ every **10 minutes**
-    
-*   👤 as **SYSTEM**
-    
-*   🔝 with elevated rights
-    
-*   🔄 automatically in the background
-    
-*   🚫 without requiring a user to be logged in
-    
-
-This ensures the DynHost update keeps running automatically even after a server reboot.
-
-* * *
-
-# 🌍 6️⃣ How it works
-
-The updater works according to the following principle:
-
-```
-Internet
-   │
-   ▼
-Determine public IPv4 address
-   │
-   ▼
-Compare with last stored IP
-   │
-   ├── identical
-   │      └── no update
-   │
-   └── changed
-          │
-          ▼
-     OVH DynHost update
-          │
-          ▼
-     new IP stored
-```
-
-This way OVH is not updated unnecessarily on every run.
-
-* * *
-
-# 🧪 7️⃣ Function test
-
-After the installation, the installer automatically performs an initial function test.
-The result is logged in:
-`C:\scripts\OVH-DynDNS.log`
-Example:
-
-```
-2026-08-31 11:00:01 - IP changed:  -> 77.20.65.10
-2026-08-31 11:00:02 - OVH DynHost response: good
-2026-08-31 11:00:02 - DynHost updated successfully.
-```
-
-If the IP has not changed:
-
-```
-2026-08-31 11:10:01 - No change. IP: 77.20.65.10
-```
-
-* * *
-
-# 🔎 8️⃣ Check the status
-
-## Check the Windows task
-
-Open PowerShell as Administrator:
+Show the scheduled task. It should be `Ready`, `Enabled` and run as `SYSTEM`.
 
 ```powershell
 schtasks /Query /TN "OVH-DynDNS" /V /FO LIST
 ```
 
-The most important values are:
-**Status:**
-`Ready`
-**Run as user:**
-`SYSTEM`
-**Scheduled task state:**
-`Enabled`
-
-* * *
-
-# ▶️ 9️⃣ Start the update manually
-
-If the update should be run once immediately:
+Run it now and read the log:
 
 ```powershell
 schtasks /Run /TN "OVH-DynDNS"
-```
-
-Then check the log:
-
-```powershell
 Get-Content C:\scripts\OVH-DynDNS.log -Tail 10
 ```
 
-* * *
-
-# 🧪 🔄 10️⃣ Function test after an IP change
-
-For verification, the task can be started manually:
-
-```powershell
-schtasks /Run /TN "OVH-DynDNS"
-```
-
-Then:
-
-```powershell
-Get-Content C:\scripts\OVH-DynDNS.log -Tail 10
-```
-
-On success, an entry should appear documenting the change of the public IP and the successful OVH response.
-
-* * *
-
-# 📁 Files
-
-After a successful installation, the complete configuration is located under:
+After an address change:
 
 ```
-C:\scripts
+2026-08-31 11:00:01 - IP changed:  -> 203.0.113.10
+2026-08-31 11:00:02 - OVH DynHost response: good
+2026-08-31 11:00:02 - DynHost updated successfully.
 ```
 
-Overview:
+If the address is the same:
 
 ```
-C:\scripts\
-│
-├── ovh-dyndns.ps1
-├── OVH-DynDNS.config
-├── OVH-DynDNS.key
-├── OVH-DynDNS_LastIP.txt
-└── OVH-DynDNS.log
+2026-08-31 11:10:01 - No change. IP: 203.0.113.10
 ```
 
-### 🔑 Protect these files in particular
+## Security
 
-```
-OVH-DynDNS.config
-OVH-DynDNS.key
-```
+The password is never stored as plain text. Configuration and key are separate files, and only **SYSTEM** and **Administrators** can read them. Other users have no access.
 
-These two files contain or enable access to the encrypted credentials.
+## Uninstall
 
-* * *
-
-# 🗑️ Uninstallation
-
-If the OVH DynHost Updater should be removed:
-
-### 1. Delete the task
+> [!WARNING]
+> The second command deletes the whole folder `C:\scripts`, including the log, the credentials and anything else you keep there.
 
 ```powershell
 schtasks /Delete /TN "OVH-DynDNS" /F
-```
-
-### 2. Remove the installation folder
-
-```powershell
 Remove-Item "C:\scripts" -Recurse -Force
 ```
 
-⚠️ **Warning:** This also deletes the log, configuration, and key.
+---
+
+<p align="center">
+  <sub><a href="https://jimmybones.de">jimmybones.de</a> · <a href="https://github.com/JImmyB0nes">More projects by JImmyB0nes</a></sub>
+</p>
